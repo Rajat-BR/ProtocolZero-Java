@@ -133,7 +133,7 @@ export default function App() {
             <span style={s.logoBracket}>/&gt;</span>
           </div>
           <h1 style={s.title}>Autonomous Failure Diagnosis</h1>
-          <p style={s.subtitle}>4-agent AI pipeline · OpenRouter · Real-time analysis</p>
+          <p style={s.subtitle}>Paste a failed build log. Get the cause and the fix.</p>
         </div>
       </header>
 
@@ -284,7 +284,7 @@ export default function App() {
       </main>
 
       <footer style={s.footer}>
-        CI/CD Diagnosis System · Multi-Agent AI · OpenRouter
+        ProtocolZero · CI/CD failure diagnosis
       </footer>
     </div>
   );
