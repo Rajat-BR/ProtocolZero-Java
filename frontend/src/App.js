@@ -1,19 +1,16 @@
 import { useState, useRef } from "react";
 
 const SAMPLE_LOGS = {
-  "📥 Import Error": `Traceback (most recent call last):
-  File "main.py", line 3, in <module>
-    from services.email_sender import send_welcome_email
-  File "/app/services/email_sender.py", line 7, in <module>
-    import sendgrid
-ModuleNotFoundError: No module named 'sendgrid'
+  "📥 Import Error": `[ERROR] /src/main/java/com/acme/email/EmailSender.java:7: error: cannot find symbol
+  import com.acme.services.WelcomeEmailService;
+                    ^
+  symbol: class WelcomeEmailService
+  location: package com.acme.services
+2 errors
 Job failed: build_and_test`,
 
-  "📦 Dependency": `Collecting flask==2.0.1
-ERROR: pip's dependency resolver does not currently take into account all the packages that are installed.
-flask 2.0.1 requires Werkzeug<2.1.0,>=2.0.0, but you have Werkzeug 3.0.2 which is incompatible.
-ERROR: Could not install packages due to an OSError.
-The command 'pip install -r requirements.txt' returned a non-zero code: 1`,
+  "📦 Dependency": `[ERROR] Failed to execute goal org.apache.maven.plugins:maven-dependency-plugin:3.6.1:resolve on project payment-service: Could not resolve dependencies for project com.acme:payment-service:jar:1.0.0: Failure to find com.sendgrid:sendgrid-java:jar:4.7.0 in https://repo.maven.apache.org/maven2 was cached in the local repository
+[ERROR] The command 'mvn -B clean package' returned a non-zero code: 1`,
 
   "⚠️ Syntax": `[ERROR] /src/main/java/app/Routes.java:47: error: ';' expected
     public User getUser(String userId)
@@ -22,17 +19,18 @@ The command 'pip install -r requirements.txt' returned a non-zero code: 1`,
 Error: Process completed with exit code 1.
 ##[error]Compile failed.`,
 
-  "🧪 Test Fail": `============================= test session starts ==============================
-collected 24 items
-tests/test_payment.py::test_refund FAILED
-AssertionError: assert 'pending' == 'refunded'
-2 failed, 22 passed in 4.32s`,
+  "🧪 Test Fail": `[INFO] Running com.acme.payment.RefundServiceTest
+[ERROR] Tests run: 24, Failures: 2, Errors: 0, Skipped: 0
+[ERROR] com.acme.payment.RefundServiceTest.testRefund
+[ERROR]   expected:<refunded> but was:<pending>
+[ERROR] com.acme.payment.RefundServiceTest.testPartialRefund
+[ERROR]   expected:<150.0> but was:<0.0>
+[INFO] BUILD FAILURE`,
 
-  "🔑 Env Var": `Starting application...
-Traceback (most recent call last):
-  File "server.py", line 12, in <module>
-    DB_URL = os.environ["DATABASE_URL"]
-KeyError: 'DATABASE_URL'
+  "🔑 Env Var": `Starting PaymentServiceApplication...
+2026-11-27 14:02:11 ERROR c.acme.config.DatabaseConfig - Failed to initialize DataSource
+java.lang.IllegalStateException: Missing required environment variable DATABASE_URL
+    at com.acme.config.DatabaseConfig.dataSource(DatabaseConfig.java:28)
 Error: Process completed with exit code 1.`,
 };
 
