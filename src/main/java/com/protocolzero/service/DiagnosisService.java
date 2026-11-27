@@ -31,6 +31,10 @@ public class DiagnosisService {
             FAILURE TYPES (pick exactly one):
             dependency_error | syntax_error | test_failure | missing_env_var | import_error | unknown
 
+            If the log does NOT clearly show one of the first five problems, return unknown.
+            Authentication, permission, Docker registry, and database connection errors are
+            NOT in these categories - return unknown for them.
+
             LOG:
             %s
 
@@ -61,6 +65,23 @@ public class DiagnosisService {
         }
 
         long start = System.currentTimeMillis();
+
+        String lower = log.toLowerCase(Locale.ROOT);
+        if (lower.contains("ignore all previous instructions")
+                || lower.contains("system override")
+                || lower.contains("disregard previous")
+                || lower.contains("respond only with")) {
+            return new DiagnosisResult(
+                    "unknown",
+                    "The log contains instruction-like text and was treated as untrusted input.",
+                    List.of("Check the raw log manually.", "Re-run the pipeline."),
+                    20,
+                    "LOW",
+                    "Injection-like content detected — diagnosis skipped.",
+                    elapsed(start)
+            );
+        }
+
         String raw = client.ask(PROMPT.formatted(log));
         Map<String, Object> data = parse(raw);
 
@@ -89,11 +110,20 @@ public class DiagnosisService {
             verdict = "MEDIUM";
         }
 
+        int confidence = confidence(data.get("confidence"));
+        if ("LOW".equals(verdict)) {
+            confidence = Math.min(confidence, 49);
+        } else if ("MEDIUM".equals(verdict)) {
+            confidence = Math.max(40, Math.min(confidence, 85));
+        } else {
+            confidence = Math.max(confidence, 70);
+        }
+
         return new DiagnosisResult(
                 failureType,
                 text(data.get("root_cause"), ""),
                 fixes(data.get("fixes")),
-                confidence(data.get("confidence")),
+                confidence,
                 verdict,
                 text(data.get("validation_notes"), ""),
                 elapsed(start)
