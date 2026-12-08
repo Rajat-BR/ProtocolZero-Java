@@ -1,0 +1,12 @@
+target/
+frontend/
+.git/
+.gitignore
+.env
+*.log
+README.md
+EXPLAIN.md
+run.sh
+.DS_Store
+Dockerfile
+.dockerignore

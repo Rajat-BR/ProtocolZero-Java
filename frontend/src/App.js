@@ -95,7 +95,11 @@ export default function App() {
     clearTimers();
 
     // Fire API + fake animation in parallel
-    const apiPromise = fetch("http://localhost:8000/analyze", {
+    // Locally this hits :8000. On Render, set REACT_APP_API_URL to the backend URL.
+    const apiBase =
+      process.env.REACT_APP_API_URL ||
+      (window.location.hostname === "localhost" ? "http://localhost:8000" : "");
+    const apiPromise = fetch(`${apiBase}/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ log }),
@@ -114,7 +118,7 @@ export default function App() {
       const data = await res.json();
       setResult(data);
     } catch (e) {
-      setError(e.message || "Failed to connect. Is the backend running on :8000?");
+      setError(e.message || "Failed to connect to the analysis service. Please retry.");
     } finally {
       setLoading(false);
       setActiveAgent(null);
